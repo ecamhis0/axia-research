@@ -1344,7 +1344,15 @@
     const usePerf = lens === 'perf' || (lens === 'both' && Math.abs(pN - 50) > Math.abs(wN - 50));
     const arr = usePerf ? S.pp : S.wp, nm = usePerf ? '3-year performance' : 'weight';
     const r = eps.map(i => revert(arr, i)).filter(Boolean), back = r.filter(x => x.m != null).map(x => x.m);
-    let t = `In ${f.length} similar past case${f.length === 1 ? '' : 's'}, ${S.sector} ${g >= 0 ? 'beat' : 'lagged'} the S&amp;P 500 by <b class="${cls(g)}">${Math.abs(g).toFixed(1)} pp</b> on average over the next ${h} months (${wins} of ${f.length} ahead), versus <b>${pp(base)}</b> in a typical month: an edge of <b class="${cls(edge)}">${pp(edge)}</b>.`;
+    const per = h === 12 ? 'the next year' : `the next ${h} months`, per2 = h === 12 ? 'a typical year' : `a typical ${h}-month period`;
+    const pts = v => `${Math.abs(v).toFixed(1)} point${Math.abs(v).toFixed(1) === '1.0' ? '' : 's'}`;
+    const sgn = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1);
+    const small = Math.abs(edge) < 1;
+    const verdict = small ? 'No clear signal' : edge > 0 ? 'Better than usual' : 'Worse than usual';
+    let t = `<b>${verdict}.</b> In the ${f.length} past time${f.length === 1 ? '' : 's'} ${S.sector} looked like this, the sector ${g >= 0 ? 'beat' : 'trailed'} the S&amp;P 500 by <b class="${cls(g)}">${pts(g)}</b> on average over ${per}, and beat it in ${wins} of ${f.length} case${f.length === 1 ? '' : 's'}. `
+      + `${small ? 'But' : 'By comparison,'} ${S.sector} ${base >= 0 ? 'tends to beat' : 'tends to trail'} the S&amp;P 500 by about <b>${pts(base)}</b> in ${per2}${small ? ' anyway' : ''}, so `
+      + (small ? `this setup made almost no difference (<b class="${cls(edge)}">${sgn(edge)} points</b>).`
+               : `this setup has been <b class="${cls(edge)}">${pts(edge)} ${edge > 0 ? 'better' : 'worse'}</b> than usual.`);
     if (r.length) t += ` Its ${nm} got back to the historical median in ${back.length} of ${r.length}${back.length ? ` (median ${Math.round(median(back))} months)` : ''}.`;
     if (f.length < 3) t += ` <span class="dimc" style="font-size:14px">Only ${f.length} case${f.length === 1 ? '' : 's'}: too few to lean on.</span>`;
     $('ex-take').innerHTML = t;
